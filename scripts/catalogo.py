@@ -14,6 +14,9 @@ try:
         cat = json.load(f)
 except Exception:
     cat = {"version": 1, "regiones": [], "recursos": []}
+cat.setdefault("version", 1)
+cat.setdefault("regiones", [])
+cat.setdefault("recursos", [])
 cat["base"] = BASE
 cat["actualizado"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 cat["atribucion"] = "© colaboradores de OpenStreetMap (ODbL) · Protomaps"
