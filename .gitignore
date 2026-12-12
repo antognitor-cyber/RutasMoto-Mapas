@@ -1,0 +1,6 @@
+node_modules/
+recursos/
+*.pmtiles
+pmtiles
+pmtiles.tgz
+package*.json

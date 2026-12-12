@@ -1,0 +1,119 @@
+# Genera los paquetes de mapas sin conexión de Rutas Moto y los publica en la release «mapas».
+#
+# - Recorta cada región (regiones.json) del mapa mundial diario de Protomaps (OpenStreetMap),
+#   hasta el zoom 15, con «pmtiles extract» (solo descarga los trozos necesarios).
+# - Genera los estilos de día y de noche, y copia fuentes y símbolos para usarlos sin conexión.
+# - Publica todo y actualiza catalogo.json, que es lo que lee la app.
+name: Generar mapas
+
+on:
+  workflow_dispatch:
+    inputs:
+      regiones:
+        description: "IDs separados por comas (vacío = todas). Ej.: es-madrid,es-castilla-y-leon"
+        required: false
+        default: ""
+      solo_recursos:
+        description: "Solo estilos, fuentes y símbolos (sin regenerar regiones)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 3 1 * *"   # el día 1 de cada mes
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mapas
+  cancel-in-progress: false
+
+jobs:
+  mapas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Herramienta pmtiles
+        run: |
+          gh release download -R protomaps/go-pmtiles -p "*Linux_x86_64.tar.gz" -O pmtiles.tgz
+          tar xzf pmtiles.tgz pmtiles
+          ./pmtiles version
+
+      - name: Última compilación de Protomaps
+        run: |
+          BUILD_URL=$(python3 scripts/ultima_build.py)
+          echo "BUILD_URL=$BUILD_URL" >> "$GITHUB_ENV"
+          echo "BUILD=$(basename "$BUILD_URL" .pmtiles)" >> "$GITHUB_ENV"
+          echo "Compilación: $BUILD_URL"
+          ./pmtiles show "$BUILD_URL" | head -25
+
+      - name: Release «mapas» y catálogo actual
+        run: |
+          gh release view mapas >/dev/null 2>&1 || gh release create mapas \
+            --title "Mapas sin conexión" \
+            --notes "Paquetes de mapas por región para Rutas Moto. Datos © colaboradores de OpenStreetMap (ODbL), mapa base de Protomaps. Se actualizan cada mes." \
+            --latest=false
+          gh release download mapas -p catalogo.json -O catalogo.json 2>/dev/null || echo '{}' > catalogo.json
+
+      - name: Estilos, fuentes y símbolos
+        run: |
+          npm init -y >/dev/null
+          npm install --silent @protomaps/basemaps@5
+          node scripts/estilos.mjs
+          A=https://raw.githubusercontent.com/protomaps/basemaps-assets/main
+          for font in "Noto Sans Regular" "Noto Sans Medium" "Noto Sans Italic"; do
+            dir="recursos/fonts/${font// /}"
+            mkdir -p "$dir"
+            enc="${font// /%20}"
+            # Latín, latín extendido, griego/cirílico básico, signos de puntuación
+            for range in 0-255 256-511 512-767 768-1023 7680-7935 8192-8447; do
+              curl -sfL "$A/fonts/$enc/$range.pbf" -o "$dir/$range.pbf"
+            done
+          done
+          mkdir -p recursos/sprites
+          for f in light light@2x dark dark@2x; do
+            curl -sfL "$A/sprites/v4/$f.json" -o "recursos/sprites/$f.json"
+            curl -sfL "$A/sprites/v4/$f.png" -o "recursos/sprites/$f.png"
+          done
+          find recursos -type f | sort
+          python3 scripts/catalogo.py recursos > recursos.txt
+          while read -r asset path; do
+            cp "$path" "$asset"
+            gh release upload mapas "$asset" --clobber
+            rm "$asset"
+          done < recursos.txt
+          gh release upload mapas catalogo.json --clobber
+
+      - name: Regiones
+        if: ${{ !inputs.solo_recursos }}
+        env:
+          SOLO: ${{ inputs.regiones }}
+        run: |
+          IDS=$(python3 -c "import json,os; s=[x.strip() for x in os.environ.get('SOLO','').split(',') if x.strip()]; print(' '.join(r['id'] for r in json.load(open('regiones.json'))['regiones'] if not s or r['id'] in s))")
+          echo "Regiones: $IDS"
+          for id in $IDS; do
+            bbox=$(python3 -c "import json; r=next(r for r in json.load(open('regiones.json'))['regiones'] if r['id']=='$id'); print(','.join(map(str,r['bbox'])))")
+            echo "::group::$id ($bbox)"
+            ./pmtiles extract "$BUILD_URL" "$id.pmtiles" --bbox="$bbox" --maxzoom=15 --download-threads=8
+            ls -la "$id.pmtiles"
+            size=$(stat -c %s "$id.pmtiles")
+            if [ "$size" -gt 2000000000 ]; then
+              echo "::warning::$id ocupa $size bytes (> 2 GB): se omite"
+            else
+              gh release upload mapas "$id.pmtiles" --clobber
+              python3 scripts/catalogo.py region "$id" "$id.pmtiles" "$BUILD"
+              gh release upload mapas catalogo.json --clobber
+            fi
+            rm -f "$id.pmtiles"
+            echo "::endgroup::"
+          done
+
+      - name: Resumen
+        run: python3 -c "import json; c=json.load(open('catalogo.json')); [print(f\"{r['id']:28} {r['bytes']/1e6:8.0f} MB  {r['build']}\") for r in c.get('regiones',[])]"

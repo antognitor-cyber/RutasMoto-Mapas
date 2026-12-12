@@ -1,0 +1,25 @@
+{
+  "_nota": "Rectángulos aproximados (lon mín, lat mín, lon máx, lat máx) con algo de margen. Se recorta hasta el zoom 15.",
+  "regiones": [
+    {"id": "es-andalucia",           "nombre": "Andalucía",                "grupo": "España",  "bbox": [-7.60, 35.90, -1.55, 38.78]},
+    {"id": "es-aragon",              "nombre": "Aragón",                   "grupo": "España",  "bbox": [-2.22, 39.80,  0.82, 42.96]},
+    {"id": "es-asturias",            "nombre": "Asturias",                 "grupo": "España",  "bbox": [-7.22, 42.85, -4.48, 43.70]},
+    {"id": "es-baleares",            "nombre": "Illes Balears",            "grupo": "España",  "bbox": [ 1.10, 38.60,  4.36, 40.12]},
+    {"id": "es-canarias",            "nombre": "Canarias",                 "grupo": "España",  "bbox": [-18.20, 27.60, -13.38, 29.45]},
+    {"id": "es-cantabria",           "nombre": "Cantabria",                "grupo": "España",  "bbox": [-4.88, 42.72, -3.11, 43.55]},
+    {"id": "es-castilla-la-mancha",  "nombre": "Castilla-La Mancha",       "grupo": "España",  "bbox": [-5.44, 37.98, -0.88, 41.36]},
+    {"id": "es-castilla-y-leon",     "nombre": "Castilla y León",          "grupo": "España",  "bbox": [-7.11, 40.05, -1.74, 43.27]},
+    {"id": "es-cataluna",            "nombre": "Cataluña",                 "grupo": "España",  "bbox": [ 0.13, 40.49,  3.36, 42.90]},
+    {"id": "es-ceuta-melilla",       "nombre": "Ceuta y Melilla",          "grupo": "España",  "bbox": [-5.40, 35.24, -2.90, 35.94]},
+    {"id": "es-comunitat-valenciana","nombre": "Comunitat Valenciana",     "grupo": "España",  "bbox": [-1.56, 37.81,  0.72, 40.82]},
+    {"id": "es-extremadura",         "nombre": "Extremadura",              "grupo": "España",  "bbox": [-7.58, 37.91, -4.62, 40.52]},
+    {"id": "es-galicia",             "nombre": "Galicia",                  "grupo": "España",  "bbox": [-9.33, 41.77, -6.70, 43.83]},
+    {"id": "es-la-rioja",            "nombre": "La Rioja",                 "grupo": "España",  "bbox": [-3.17, 41.89, -1.65, 42.68]},
+    {"id": "es-madrid",              "nombre": "Comunidad de Madrid",      "grupo": "España",  "bbox": [-4.61, 39.85, -3.02, 41.20]},
+    {"id": "es-murcia",              "nombre": "Región de Murcia",         "grupo": "España",  "bbox": [-2.38, 37.34, -0.61, 38.79]},
+    {"id": "es-navarra",             "nombre": "Navarra",                  "grupo": "España",  "bbox": [-2.53, 41.88, -0.69, 43.35]},
+    {"id": "es-pais-vasco",          "nombre": "País Vasco",               "grupo": "España",  "bbox": [-3.48, 42.44, -1.70, 43.49]},
+    {"id": "pt-portugal",            "nombre": "Portugal (continental)",   "grupo": "Otros países", "bbox": [-9.56, 36.93, -6.16, 42.19]},
+    {"id": "ad-andorra",             "nombre": "Andorra",                  "grupo": "Otros países", "bbox": [ 1.40, 42.42,  1.80, 42.67]}
+  ]
+}
